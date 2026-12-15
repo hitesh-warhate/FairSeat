@@ -1,0 +1,25 @@
+{
+  "name": "@fairseat/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "PostgreSQL schema, migrations and seed data (Prisma).",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "prisma generate && tsc -p .",
+    "generate": "prisma generate",
+    "migrate": "dotenv -e ../../.env -- prisma migrate dev",
+    "deploy": "dotenv -e ../../.env -- prisma migrate deploy",
+    "seed": "dotenv -e ../../.env -- tsx prisma/seed.ts",
+    "reset": "dotenv -e ../../.env -- prisma migrate reset --force",
+    "studio": "dotenv -e ../../.env -- prisma studio"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.2.0"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^8",
+    "prisma": "^6.2.0",
+    "tsx": "^4.19.0"
+  }
+}

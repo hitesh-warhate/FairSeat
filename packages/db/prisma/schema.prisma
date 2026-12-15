@@ -1,0 +1,342 @@
+// FairSeat data model.
+// Source of truth for bookings, money and tickets. Seat HOLDS and the waiting-room queue live in Redis.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ───────────────────────────── Identity ─────────────────────────────
+
+enum UserRole {
+  FAN
+  ADMIN
+}
+
+model User {
+  id            String    @id @default(cuid())
+  phone         String    @unique // OTP-verified (bot shield)
+  name          String?
+  role          UserRole  @default(FAN)
+  locale        String    @default("en")
+  riskScore     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  devices       Device[]
+  bookings      Booking[]
+  tickets       Ticket[]  @relation("TicketHolder")
+  waitlist      WaitlistEntry[]
+  organizers    OrganizerMember[]
+}
+
+/// A browser the fan signed in on. Its Ed25519 public key binds tickets to that browser.
+model Device {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  publicKey  String   @unique
+  userAgent  String?
+  createdAt  DateTime @default(now())
+}
+
+// ───────────────────────── Organizers & venues ─────────────────────────
+
+model Organizer {
+  id        String            @id @default(cuid())
+  name      String
+  gstin     String?
+  createdAt DateTime          @default(now())
+  members   OrganizerMember[]
+  events    Event[]
+}
+
+model OrganizerMember {
+  organizerId String
+  userId      String
+  role        String // OWNER | MANAGER | SCANNER
+  organizer   Organizer @relation(fields: [organizerId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
+
+  @@id([organizerId, userId])
+}
+
+/// A cinema's standing, public price list. Every movie show created from it uses exactly these
+/// tiers, so the show's tiersPublishedAt is the rate card's publication time (≥ 24 h before sale).
+model RateCard {
+  id          String    @id @default(cuid())
+  organizerId String
+  name        String
+  publishedAt DateTime
+  tiers       Json // [{ name, basePaise, sections[] }]
+}
+
+model Venue {
+  id      String       @id @default(cuid())
+  name    String
+  city    String
+  kind    String // CINEMA | ARENA | THEATRE | CLUB
+  layouts SeatLayout[]
+}
+
+/// A cinema screen or a concert configuration.
+model SeatLayout {
+  id      String @id @default(cuid())
+  venueId String
+  venue   Venue  @relation(fields: [venueId], references: [id])
+  name    String
+  seats   Seat[]
+  shows   Show[]
+}
+
+model Seat {
+  id           String     @id @default(cuid())
+  layoutId     String
+  layout       SeatLayout @relation(fields: [layoutId], references: [id])
+  label        String // e.g. "F-12"
+  section      String // e.g. "Recliner" — mapped to a price tier per show
+  row          String
+  number       Int
+  x            Int
+  y            Int
+  isAccessible Boolean    @default(false)
+
+  @@unique([layoutId, label])
+}
+
+// ───────────────────────────── Catalogue ─────────────────────────────
+
+enum EventCategory {
+  MOVIE
+  CONCERT
+  SPORTS
+  COMEDY
+  THEATRE
+  WORKSHOP
+  OTHER
+}
+
+model Event {
+  id          String        @id @default(cuid())
+  organizerId String
+  organizer   Organizer     @relation(fields: [organizerId], references: [id])
+  title       String
+  slug        String        @unique
+  category    EventCategory
+  description String
+  language    String?
+  durationMin Int?
+  certificate String? // U, UA, A for movies
+  posterHue   Int           @default(200) // generated poster colour (fallback when no image)
+  // ── Live catalogue data (e.g. movies synced from TMDB) ──
+  source      String        @default("FAIRSEAT") // FAIRSEAT | SEED | TMDB
+  externalId  String?       @unique // e.g. "tmdb:12345"
+  listed      Boolean       @default(true) // hidden from the catalogue when false
+  posterUrl   String?
+  backdropUrl String?
+  rating      Float? // 0–10 audience rating from the source
+  genres      String[]      @default([])
+  castNames   String[]      @default([])
+  releaseDate DateTime?
+  syncedAt    DateTime?
+  createdAt   DateTime      @default(now())
+  shows       Show[]
+}
+
+model Show {
+  id               String          @id @default(cuid())
+  eventId          String
+  event            Event           @relation(fields: [eventId], references: [id])
+  layoutId         String
+  layout           SeatLayout      @relation(fields: [layoutId], references: [id])
+  startsAt         DateTime
+  onSaleAt         DateTime
+  tiersPublishedAt DateTime? // must be >= 24 h before onSaleAt (no surprise tier pricing)
+  usesWaitingRoom  Boolean         @default(false)
+  admitPerSecond   Int             @default(5)
+  maxPerUser       Int             @default(6)
+  createdAt        DateTime        @default(now())
+  tiers            PriceTier[]
+  bookings         Booking[]
+  tickets          Ticket[]
+  seatSales        SeatSale[]
+  waitlist         WaitlistEntry[]
+}
+
+/// Fixed, published tiers. No dynamic pricing — ever (ADR 0002).
+model PriceTier {
+  id        String   @id @default(cuid())
+  showId    String
+  show      Show     @relation(fields: [showId], references: [id], onDelete: Cascade)
+  name      String
+  basePaise Int
+  sections  String[] // seat sections priced at this tier
+  sortOrder Int      @default(0)
+}
+
+// ───────────────────────────── Booking & money ─────────────────────────────
+
+enum BookingStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  EXPIRED
+  REFUNDED
+  CANCELLED
+}
+
+enum BookingKind {
+  PRIMARY
+  RESALE
+}
+
+model Booking {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id])
+  showId          String
+  show            Show          @relation(fields: [showId], references: [id])
+  kind            BookingKind   @default(PRIMARY)
+  status          BookingStatus @default(PENDING_PAYMENT)
+  holdId          String?
+  resaleListingId String?
+  allInPaise      Int
+  feePaise        Int
+  idempotencyKey  String        @unique
+  expiresAt       DateTime
+  createdAt       DateTime      @default(now())
+  items           BookingItem[]
+  payments        Payment[]
+}
+
+model BookingItem {
+  id           String  @id @default(cuid())
+  bookingId    String
+  booking      Booking @relation(fields: [bookingId], references: [id])
+  seatId       String
+  seatLabel    String
+  tierId       String
+  tierName     String
+  attendeeName String
+  basePaise    Int
+  allInPaise   Int
+}
+
+/// One row per sold seat per show. The primary key makes a double booking impossible.
+model SeatSale {
+  showId    String
+  seatId    String
+  bookingId String
+  createdAt DateTime @default(now())
+  show      Show     @relation(fields: [showId], references: [id])
+
+  @@id([showId, seatId])
+}
+
+model Payment {
+  id                String    @id @default(cuid())
+  bookingId         String
+  booking           Booking   @relation(fields: [bookingId], references: [id])
+  provider          String // mock | razorpay
+  providerOrderId   String    @unique
+  providerPaymentId String?   @unique
+  amountPaise       Int
+  status            String // CREATED | CAPTURED | REFUNDED | FAILED
+  refundedPaise     Int       @default(0)
+  refundReason      String?
+  createdAt         DateTime  @default(now())
+  capturedAt        DateTime?
+}
+
+// ───────────────────────── Tickets, transfer, resale ─────────────────────────
+
+enum TicketStatus {
+  ACTIVE
+  LISTED // returned to the face-value waiting list, still valid until resold
+  TRANSFERRED
+  RESOLD
+  USED
+  REVOKED
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  showId      String
+  show        Show         @relation(fields: [showId], references: [id])
+  bookingId   String
+  seatId      String
+  seatLabel   String
+  tierId      String
+  tierName    String
+  holderId    String
+  holder      User         @relation("TicketHolder", fields: [holderId], references: [id])
+  holderName  String
+  deviceKey   String? // bound browser public key; null until first opened
+  revision    Int          @default(1)
+  status      TicketStatus @default(ACTIVE)
+  facePaise   Int // what the fan paid; resale is capped at this
+  usedAt      DateTime?
+  previousId  String? // ticket this one was re-issued from (transfer / resale)
+  createdAt   DateTime     @default(now())
+}
+
+model WaitlistEntry {
+  id        String   @id @default(cuid())
+  showId    String
+  show      Show     @relation(fields: [showId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  tierId    String
+  status    String   @default("WAITING") // WAITING | OFFERED | FULFILLED | CANCELLED
+  createdAt DateTime @default(now())
+
+  @@unique([showId, userId, tierId])
+}
+
+model ResaleListing {
+  id             String    @id @default(cuid())
+  ticketId       String    @unique
+  showId         String
+  tierId         String
+  sellerId       String
+  facePaise      Int
+  sellerFeePaise Int // capped resale fee
+  status         String    @default("OPEN") // OPEN | OFFERED | SOLD | CANCELLED
+  offeredToId    String?
+  offerEntryId   String?
+  offerExpiresAt DateTime?
+  createdAt      DateTime  @default(now())
+  soldAt         DateTime?
+}
+
+// ───────────────────────────── Gate & trust ─────────────────────────────
+
+model Scan {
+  id        String   @id @default(cuid())
+  ticketId  String
+  showId    String
+  gate      String
+  result    String // OK | REJECTED:<reason>
+  scannedAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model BrandAbuseReport {
+  id        String   @id @default(cuid())
+  url       String
+  note      String?
+  source    String // FAN_REPORT | MONITOR
+  status    String   @default("OPEN") // OPEN | TAKEDOWN_REQUESTED | TAKEN_DOWN | DISMISSED
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  entity    String
+  entityId  String
+  data      Json?
+  createdAt DateTime @default(now())
+}
