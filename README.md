@@ -1,7 +1,7 @@
 # FairSeat — fair tickets for India
 
-> **About this repository:** it shows the platform's **file and folder structure and its documentation only**.
-> Every source file is an empty placeholder — no application code is published here.
+> **About this repository:** it shows the platform's **file and folder structure and its documentation**.
+> Source files are empty placeholders unless listed under *Published code* below.
 
 > The price you see is the price you pay. Real fans get in before bots. Every ticket is
 > verifiable. If you can't go, another fan buys it at face value.
