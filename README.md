@@ -23,6 +23,22 @@ and **tickets leaking to scalpers and fake sellers**.
 | [`tests/`](tests) | k6 load tests for the scale targets and Playwright end-to-end tests |
 | [`docs/`](docs) | Architecture, decisions (ADRs), roadmap, compliance |
 
+## Published code
+
+This repository publishes the platform's structure and documentation, plus these code areas:
+
+| Area | What it is |
+|---|---|
+| Monorepo tooling | `package.json`, pnpm workspace, Turborepo, TypeScript/editor config, `.env.example`, `packages/config` |
+| `packages/pricing` | The one all-in pricing function, fee policy and resale fee cap — with tests |
+| `packages/ticket-token` | Ed25519 signed, device-bound, 20-second rotating QR tickets and offline gate checks — with tests |
+| `packages/contracts` | API request schemas and response types shared by server and clients |
+| `packages/db` | PostgreSQL data model (Prisma schema) |
+| `infra/docker`, `.github/workflows` | Local Postgres + Redis and the CI pipeline |
+
+Everything else — the API, worker, web apps, gate scanner and UI kit — appears as empty placeholder
+files that show the structure only.
+
 ## Tech stack
 
 | Layer | Choice |
