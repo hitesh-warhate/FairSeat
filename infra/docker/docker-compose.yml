@@ -1,0 +1,25 @@
+# Local development stack for FairSeat.
+# Uses ports 5433 / 6380 so it never clashes with a Postgres or Redis already installed on this PC.
+name: fairseat
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fairseat
+      POSTGRES_PASSWORD: fairseat
+      POSTGRES_DB: fairseat
+    ports: ["5433:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fairseat"]
+      interval: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["6380:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+volumes:
+  pgdata:
