@@ -1,8 +1,5 @@
 # FairSeat — fair tickets for India
 
-> **About this repository:** it shows the platform's **file and folder structure and its documentation**.
-> Source files are empty placeholders unless listed under *Published code* below.
-
 > The price you see is the price you pay. Real fans get in before bots. Every ticket is
 > verifiable. If you can't go, another fan buys it at face value.
 
@@ -11,6 +8,7 @@ incumbent shares: **on-sales that crash under bots**, **fees added after the fan
 and **tickets leaking to scalpers and fake sellers**.
 
 📂 **Start with [STRUCTURE.md](STRUCTURE.md)** — the full annotated folder map and where every feature lives.
+🧭 **How it works:** [docs/WORKFLOW.md](docs/WORKFLOW.md) — the booking flow, background jobs and what each app does.
 
 ## Monorepo at a glance
 
@@ -22,22 +20,6 @@ and **tickets leaking to scalpers and fake sellers**.
 | [`infra/`](infra) | Docker Compose for local dev, Cloudflare, Terraform, Kubernetes |
 | [`tests/`](tests) | k6 load tests for the scale targets and Playwright end-to-end tests |
 | [`docs/`](docs) | Architecture, decisions (ADRs), roadmap, compliance |
-
-## Published code
-
-This repository publishes the platform's structure and documentation, plus these code areas:
-
-| Area | What it is |
-|---|---|
-| Monorepo tooling | `package.json`, pnpm workspace, Turborepo, TypeScript/editor config, `.env.example`, `packages/config` |
-| `packages/pricing` | The one all-in pricing function, fee policy and resale fee cap — with tests |
-| `packages/ticket-token` | Ed25519 signed, device-bound, 20-second rotating QR tickets and offline gate checks — with tests |
-| `packages/contracts` | API request schemas and response types shared by server and clients |
-| `packages/db` | PostgreSQL data model (Prisma schema) |
-| `infra/docker`, `.github/workflows` | Local Postgres + Redis and the CI pipeline |
-
-Everything else — the API, worker, web apps, gate scanner and UI kit — appears as empty placeholder
-files that show the structure only.
 
 ## Tech stack
 

@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "esbenp.prettier-vscode",
+    "Prisma.prisma",
+    "bierner.markdown-mermaid",
+    "vitest.explorer",
+    "ms-playwright.playwright"
+  ]
+}

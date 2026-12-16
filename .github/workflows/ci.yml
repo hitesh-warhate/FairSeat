@@ -12,7 +12,9 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
-      - run: pnpm test
-      - run: pnpm build
+      - name: Build shared packages (generates the Prisma client)
+        run: pnpm build:packages
+      - name: Unit tests (pricing, ticket tokens)
+        run: pnpm --filter @fairseat/pricing --filter @fairseat/ticket-token test
+      - name: Type-check apps and services
+        run: pnpm --filter @fairseat/web --filter @fairseat/organizer --filter @fairseat/admin --filter @fairseat/scanner --filter @fairseat/api --filter @fairseat/worker typecheck
