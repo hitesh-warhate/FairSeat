@@ -1,0 +1,7 @@
+{
+  "name": "@fairseat/i18n",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Translations. i18n from day one: English, Hindi, Marathi, Tamil (more later).",
+  "main": "src/index.ts"
+}

@@ -1,0 +1,50 @@
+/*
+ * FairSeat design tokens (Tailwind v4 @theme).
+ * Every app imports this after `@import "tailwindcss"`, so all four apps share one look.
+ * Colours meet WCAG AA on white for text sizes used.
+ */
+@theme {
+  --font-sans: "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --color-brand-50: #ecf7f6;
+  --color-brand-100: #d2edeb;
+  --color-brand-200: #a6dad6;
+  --color-brand-300: #6fc0ba;
+  --color-brand-400: #3a9f99;
+  --color-brand-500: #1c807b;
+  --color-brand-600: #0e6a66;
+  --color-brand-700: #0e5e62;
+  --color-brand-800: #0d4a4d;
+  --color-brand-900: #0b3b3d;
+  --color-brand-950: #062426;
+
+  --color-accent-50: #fff7ed;
+  --color-accent-100: #ffedd5;
+  --color-accent-400: #fb923c;
+  --color-accent-500: #f97316;
+  --color-accent-600: #ea580c;
+
+  --color-ink: #16202a;
+
+  --radius-card: 1rem;
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-lift: 0 10px 30px -12px rgb(16 24 40 / 0.25);
+}
+
+@layer base {
+  html {
+    color: var(--color-ink);
+    background: #f7f9fa;
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand-500);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes fs-pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
