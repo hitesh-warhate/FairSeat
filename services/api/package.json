@@ -1,0 +1,38 @@
+{
+  "name": "@fairseat/api",
+  "version": "0.0.0",
+  "private": true,
+  "description": "FairSeat API — NestJS modular monolith. One deployable, strict module boundaries.",
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node test/journey.e2e.mjs"
+  },
+  "dependencies": {
+    "@fairseat/contracts": "workspace:*",
+    "@fairseat/db": "workspace:*",
+    "@fairseat/pricing": "workspace:*",
+    "@fairseat/ticket-token": "workspace:*",
+    "@fastify/cors": "^10.0.0",
+    "@nestjs/common": "^11.0.0",
+    "@nestjs/core": "^11.0.0",
+    "@nestjs/platform-fastify": "^11.0.0",
+    "bullmq": "^5.34.0",
+    "dotenv": "^16.4.0",
+    "fastify": "^5",
+    "ioredis": "^5.4.0",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.0",
+    "undici": "^7",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^11.0.0",
+    "@nestjs/schematics": "^11.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^2.1.0"
+  }
+}
