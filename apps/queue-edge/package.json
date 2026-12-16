@@ -1,0 +1,14 @@
+{
+  "name": "@fairseat/queue-edge",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fair virtual waiting room on Cloudflare Workers. Static page from the CDN; absorbs 13M arrivals without touching the API.",
+  "scripts": {
+    "dev:edge": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "wrangler": "^3.100.0"
+  }
+}
