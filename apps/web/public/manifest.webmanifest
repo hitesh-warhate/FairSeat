@@ -1,0 +1,8 @@
+{
+  "name": "FairSeat",
+  "short_name": "FairSeat",
+  "start_url": "/tickets",
+  "display": "standalone",
+  "theme_color": "#0E5E62",
+  "background_color": "#FFFFFF"
+}
