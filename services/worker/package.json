@@ -1,0 +1,22 @@
+{
+  "name": "@fairseat/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Background jobs (BullMQ): hold expiry, refunds, waitlist matching, notifications, payouts.",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p .",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fairseat/db": "workspace:*",
+    "@fairseat/pricing": "workspace:*",
+    "bullmq": "^5.34.0",
+    "dotenv": "^16.4.0",
+    "ioredis": "^5.4.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0"
+  }
+}
