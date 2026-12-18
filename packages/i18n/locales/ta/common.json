@@ -1,5 +1,9 @@
 {
-  "price.youPay": "Price you pay",
-  "queue.position": "Your place in line",
-  "ticket.verify": "Verify a ticket"
+  "price.youPay": "நீங்கள் செலுத்தும் விலை",
+  "price.allIn": "மொத்த விலை (வரி மற்றும் கட்டணம் உட்பட)",
+  "queue.position": "வரிசையில் உங்கள் இடம்",
+  "queue.fairNotice": "விற்பனைக்கு முன் வந்த அனைவருக்கும் சீரற்ற இடம் வழங்கப்பட்டது. புதுப்பிப்பதால் பயனும் இல்லை, இழப்பும் இல்லை.",
+  "hold.expires": "இருக்கைகள் முன்பதிவு நேரம்",
+  "resale.faceValue": "முகமதிப்பில் மட்டுமே மறுவிற்பனை",
+  "ticket.verify": "டிக்கெட்டைச் சரிபார்க்கவும்"
 }

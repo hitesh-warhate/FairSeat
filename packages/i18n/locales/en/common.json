@@ -1,5 +1,9 @@
 {
   "price.youPay": "Price you pay",
+  "price.allIn": "All-in price (taxes & fees included)",
   "queue.position": "Your place in line",
+  "queue.fairNotice": "Everyone before on-sale got a random place. Refreshing will not help or hurt.",
+  "hold.expires": "Seats held for",
+  "resale.faceValue": "Face-value resale only",
   "ticket.verify": "Verify a ticket"
 }

@@ -1,5 +1,9 @@
 {
-  "price.youPay": "Price you pay",
-  "queue.position": "Your place in line",
-  "ticket.verify": "Verify a ticket"
+  "price.youPay": "आप जो कीमत चुकाते हैं",
+  "price.allIn": "कुल कीमत (कर और शुल्क सहित)",
+  "queue.position": "कतार में आपका स्थान",
+  "queue.fairNotice": "सेल शुरू होने से पहले सभी को यादृच्छिक स्थान मिला है। रीफ़्रेश करने से न लाभ होगा न हानि।",
+  "hold.expires": "सीटें इतने समय के लिए सुरक्षित हैं",
+  "resale.faceValue": "केवल अंकित मूल्य पर रीसेल",
+  "ticket.verify": "टिकट सत्यापित करें"
 }
