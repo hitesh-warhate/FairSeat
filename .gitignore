@@ -3,9 +3,16 @@ dist/
 .turbo/
 coverage/
 *.log
+*.tsbuildinfo
 .env
 .env.*
 !.env.example
+.claude/
+*.pem
+*.key
+*.p12
+*.pfx
+*.tfvars
 .DS_Store
 infra/terraform/.terraform/
 *.tfstate*
