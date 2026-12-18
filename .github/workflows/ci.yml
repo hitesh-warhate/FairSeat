@@ -14,7 +14,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Build shared packages (generates the Prisma client)
         run: pnpm build:packages
-      - name: Unit tests (pricing, ticket tokens)
-        run: pnpm --filter @fairseat/pricing --filter @fairseat/ticket-token test
+      - name: Unit tests (packages, queue-edge, scanner, api)
+        run: pnpm exec vitest run packages/pricing packages/ticket-token packages/contracts packages/i18n apps/queue-edge apps/scanner services/api/src/modules/queue/admission-token.spec.ts services/api/src/modules/pricing/pricing.service.spec.ts services/api/src/modules/compliance/compliance.service.spec.ts
       - name: Type-check apps and services
         run: pnpm --filter @fairseat/web --filter @fairseat/organizer --filter @fairseat/admin --filter @fairseat/scanner --filter @fairseat/api --filter @fairseat/worker typecheck
