@@ -29,6 +29,20 @@ export default {
       return json({ ok: true, service: 'queue-edge', admitPerSecond });
     }
 
+    if (request.method === 'POST' && url.pathname === '/queue/join') {
+      const body = (await request.json().catch(() => null)) as {
+        showId?: string;
+        userId?: string;
+        onSaleMs?: number;
+        total?: number;
+      } | null;
+      if (!body?.showId || !body?.userId) return json({ error: 'showId and userId are required' }, 400);
+      const total = Math.max(1, Number(body.total ?? 1000));
+      const rawScore = await preSaleRankScore(body.userId, body.showId, `${body.showId}:presale`);
+      const position = (rawScore % total) + 1;
+      return json({ joined: true, showId: body.showId, position }, 201);
+    }
+
     if (url.pathname === '/status' || url.pathname === '/queue/status') {
       const showId = url.searchParams.get('showId');
       const userId = url.searchParams.get('userId');
