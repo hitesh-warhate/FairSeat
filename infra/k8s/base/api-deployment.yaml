@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fairseat-api
+  labels:
+    app: fairseat-api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fairseat-api
+  template:
+    metadata:
+      labels:
+        app: fairseat-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/hitesh-warhate/fairseat-api:latest
+          ports:
+            - containerPort: 4000
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: 4000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: fairseat-api-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: fairseat-api
+  minReplicas: 3
+  maxReplicas: 40
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 65
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: fairseat-api-pdb
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: fairseat-api
